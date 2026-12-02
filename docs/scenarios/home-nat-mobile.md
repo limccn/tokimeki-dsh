@@ -32,7 +32,9 @@ home PC (behind NAT)                 internet                 phone
 On the home host:
 
 - Node.js >= 22.12 and npm >= 11.
-- `tokimeki` CLI >= 0.1.5 (0.1.7 is current):
+- `tokimeki` CLI >= 0.1.11 for the anonymous-first host/`login`/`host`/
+  `--passcode`/`--qr` surface below (older 0.1.x releases can still host with
+  env credentials or the TokiAPI page):
   `npm install -g @limccn/tokimeki`.
 - The ACP program itself, for example the `claude` CLI, installed and
   authenticated on that host. Verify with `claude --version`.
@@ -75,13 +77,12 @@ export TOKIMEKI_NAMESPACE='<namespace>'
 tokimeki claude
 ```
 
-Anonymous:
+Anonymous (0.1.11+; no env needed):
 
 ```bash
-export TOKIMEKI_RELAY_URL='wss://relay.tokiapi.app'
-export TOKIMEKI_TOKEN='<anonymous-host-jwt>'
-export TOKIMEKI_NAMESPACE='<4-character-namespace>'
-tokimeki claude
+tokimeki host claude
+# With no host credential, accept the default-yes anonymous TokiAPI session.
+# The CLI prints the invite URL once; never paste it into chat.
 ```
 
 Optional passcode (the host sends only a PBKDF2 verifier):
@@ -89,6 +90,15 @@ Optional passcode (the host sends only a PBKDF2 verifier):
 ```bash
 export TOKIMEKI_PASSCODE='<6..128 visible ASCII chars>'
 tokimeki claude
+# or, explicitly (argv-visible; prefer the env form):
+tokimeki --passcode '<value>' host claude
+```
+
+Optional startup QR for a server/SSH host:
+
+```bash
+tokimeki --show-qr host claude
+# stderr also prints: [tokimeki] share URL: https://...
 ```
 
 The host prints a startup banner with the session name, relay, viewer count,
@@ -115,8 +125,10 @@ passcode and role).
 2. If TokiAPI asks for a passcode, enter the same `TOKIMEKI_PASSCODE` value.
 3. Wait for the snapshot. The browser is relay-only, so there is no P2P/TUN
    negotiation to wait for.
-4. Use the terminal keyboard to type. With a fixed grid, the host PTY does not
-   resize when the phone rotates; the local viewport changes instead.
+4. Use the terminal keyboard to type. With a fixed grid, the host PTY keeps
+   its grid when the phone rotates; the local viewport changes instead. On
+   tokimeki >= 0.1.9 the host can resize the fixed grid from F12 after viewers
+   advertise `display.resize`; legacy clients are evicted and must reconnect.
 
 A TokiAPI share ticket is single-use and short-lived. After a network switch,
 tab discard, or browser restart, **open the share URL again**; do not expect an
@@ -139,7 +151,7 @@ invalid, expired, or revoked; ask the host for a fresh one.
 |---|---|
 | `410` on the share URL | Invite expired/revoked; create a new one. |
 | `passcode_required` | Enter the host's passcode. |
-| `passcode_invalid` / `passcode_locked` | Wrong passcode; 0.1.7 locks verification for 30 s after five failures. |
+| `passcode_invalid` / `passcode_locked` | Wrong passcode; 0.1.8+ locks for 60 s after five failures per IP (50/60s per session). |
 | `host_offline` | The home host process stopped or lost the relay; restart it and create a new invite if needed. |
 | `429` | TokiAPI or the relay is rate limiting; wait and retry, do not loop. |
 | Blank phone screen after reconnect | Reopen the share URL; the ticket is single-use. |
@@ -159,7 +171,7 @@ invalid, expired, or revoked; ask the host for a fresh one.
   ticket.
 - Anonymous hosts expire after 24 h by default and have no revocation API;
   end the session by stopping the host. Account Host JWTs default to 30 days
-  and have no relay-side revocation list in tokimeki 0.1.7.
+  and have no relay-side revocation list.
 
 ## Related
 

@@ -97,7 +97,7 @@ export function apply(ctx: Context): void {
     defineTool({
       name: "tokimeki_host_plan",
       description:
-        "Return host steps/commands for one of three paths: self-hosted relay, TokiAPI anonymous host, or TokiAPI account. Plan only; never executes or deploys.",
+        "Return host steps/commands for one of three paths: self-hosted relay, TokiAPI anonymous host, or TokiAPI account. Anonymous is CLI-first (interactive tokimeki host/claude, default-yes anon-host); login/host/passcode/QR are included. Plan only; never executes or deploys.",
       parameters: {
         path: {
           type: "string",
@@ -136,7 +136,7 @@ export function apply(ctx: Context): void {
     defineTool({
       name: "tokimeki_attach_plan",
       description:
-        "Return attach steps/commands for a share URL, explicit environment variables, or a user-prepared TOKIMEKI_CONFIG. Never accepts or echoes actual URL/code/token values and never attaches.",
+        "Return attach steps/commands for a share URL, explicit environment variables, or a user-prepared TOKIMEKI_CONFIG, including TOKIMEKI_PASSCODE/--passcode guidance. Never accepts or echoes actual URL/code/token/passcode values and never attaches.",
       parameters: {
         source: {
           type: "string",
@@ -168,7 +168,7 @@ export function apply(ctx: Context): void {
     defineTool({
       name: "tokimeki_share_plan",
       description:
-        "Return host-side sharing steps (F12 menu, session token handling, viewer config copy). Never returns session tokens, invite URLs, or viewer config contents.",
+        "Return host-side sharing steps (F12 menu, session token handling, viewer config copy, opt-in --qr/--show-qr plus the stderr share URL line). Never returns session tokens, invite URLs, or viewer config contents.",
       parameters: {},
       output: {
         schema: PLAN_OUTPUT_SCHEMA,

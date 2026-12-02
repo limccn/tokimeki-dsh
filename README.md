@@ -55,7 +55,9 @@ Then ask the agent:
 Requirements: dsh with the cordis `tools` service and Node >= 24.9 (verified
 with dsh 0.2.2-rc.5 / `@deepseek-ai/dsh-tools` 0.2.2-rc.5). The tokimeki CLI
 needs Node >= 22.12 and npm >= 11; onboarding paths below need tokimeki
->= 0.1.5 (0.1.7 is the current release). The plugin ships as a native dsh
+>= 0.1.5. The anonymous-first CLI, `tokimeki login`, `tokimeki host`,
+`--passcode`, and `--qr`/`--show-qr` require the 0.1.11+ CLI; check
+`tokimeki --version` / `tokimeki --help` before using them. The plugin ships as a native dsh
 bundle (`package.json.dsh.bundle.patch` + `cordis.patch.yml`).
 
 Uninstall: remove the plugin from the dsh profile and
@@ -94,7 +96,9 @@ Full tool reference, host paths, attach sources, and troubleshooting:
 ## Safety model
 
 - No token/sessionToken/passcode arguments or outputs; environment values are
-  used only for redaction and are never printed.
+  used only for redaction and are never printed. Plans may mention the CLI
+  `--passcode <value>` flag (an explicit argv exception) and the opt-in
+  `--qr`/`--show-qr` share QR, but never a real value or QR payload.
 - No file writes; no `.env`, shell profile, registry, or environment changes.
 - No arbitrary shell, PID access, or plugin-owned HTTP/WS requests; only the
   fixed `tokimeki doctor` spawn is allow-listed.
@@ -102,8 +106,10 @@ Full tool reference, host paths, attach sources, and troubleshooting:
 - The tokimeki relay can see terminal bytes; P2P/TURN change the transport, not
   the trust model. TUN's default `session-token` keys are relay-derivable; only
   `TOKIMEKI_TUNNEL_SECRET` shared-secret mode is relay-blind.
-- v1.7 per-IP rate-limit hardening and v1.8 revocation/rotation are not shipped
-  in this plugin release; the plugin does not claim them.
+- Tokimeki >= 0.1.8 ships a best-effort relay per-IP `/ws` limit and
+  token/passcode lockouts, plus a fatal six-consecutive-429 policy. Credential
+  revocation/rotation lists are still not shipped; the plugin does not claim
+  brute-force-proof limits.
 
 ## Development
 

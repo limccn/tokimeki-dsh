@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+- Align host/attach/share plans and docs with tokimeki 0.1.8–0.1.10 and
+  post-0.1.10 develop: best-effort per-IP `/ws` limits, token/passcode
+  lockouts, fatal six-consecutive-429 policy, slow-P2P drain/send pacing,
+  fixed-grid live resize + `display.resize` eviction, F12 log page, and
+  credential expiry/`config purge`/`history purge`.
+- Document the 0.1.11 CLI surface: anonymous-first interactive host,
+  `tokimeki login`, `tokimeki host` dispatch, host/attach `--passcode`
+  (argv-visible; `TOKIMEKI_PASSCODE` preferred), and opt-in
+  `--qr`/`--show-qr` with the stderr `share URL:` line. No tool-count,
+  execution, network, or secret-handling changes.
+
 ## [0.1.1] - 2026-11-26
 
 - Widen the `@deepseek-ai/dsh-tools` peer range to

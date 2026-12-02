@@ -51,7 +51,7 @@ relay fallback. The PTY/TUI session is not terminated.
   **transport hardening, not end-to-end encryption**.
 - `TOKIMEKI_TUNNEL_SECRET` switches to `shared-secret` mode. The relay cannot
   derive those keys, so only this mode may be called **relay-blind**.
-- TUN is P2P-only in tokimeki 0.1.7. If the link falls back to the relay, TUN
+- TUN is P2P-only in tokimeki 0.1.10. If the link falls back to the relay, TUN
   is not active and the relay sees terminal bytes again. TUN never protects
   the relay path.
 
@@ -95,11 +95,11 @@ export TOKIMEKI_TUNNEL_SECRET='<same 16+ byte secret on both ends>'
   eventually falls back to the relay.
 - No direct-path success rate, long-run stability, or “stable tunnel” is
   guaranteed. Cross-machine tunnel e2e (including forced loss/reorder) is not
-  part of the 0.1.7 automated suite; local tunnel e2e covers session-token and
+  part of the 0.1.10 automated suite; local tunnel e2e covers session-token and
   shared-secret modes.
-- The v1.7 line plans optional slow-P2P drain fallback and send pacing
+- Tokimeki >= 0.1.8 ships the opt-in slow-P2P drain fallback and send pacing
   (`TOKIMEKI_P2P_DRAIN_BYTES_PER_SEC`, `TOKIMEKI_SEND_PACE_BYTES_PER_SEC`).
-  These variables are **not shipped in 0.1.7**; do not rely on them yet.
+  Both are off when unset/`0`; enable them only for a measured problem.
 
 ## Verification
 
@@ -138,8 +138,9 @@ To compare against the relay baseline, run one session with
 - The relay is trusted while it carries bytes. TUN shared-secret mode is
   relay-blind only while the P2P tunnel is active; a relay fallback is not.
 - Use short-lived sessions, passcodes, and listener invites where appropriate.
-- Tokimeki 0.1.7 has no relay-side Session JWT revocation or viewer eviction;
-  those are v1.8 lifecycle items, not shipped here.
+- Tokimeki has no relay-side Session JWT revocation list. 0.1.10 adds eviction
+  only for clients that do not advertise `display.resize` during a fixed-grid
+  resize, not general viewer revocation.
 
 ## Related
 

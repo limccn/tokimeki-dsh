@@ -56,7 +56,9 @@ export TOKIMEKI_NAMESPACE='<5-character-namespace>'
 tokimeki doctor
 ```
 
-or download `tokimeki-config.json` and use the top-level `--config` flag:
+or persist the token with `tokimeki login` (host token only; it refuses
+`TOKIMEKI_MASTER_TOKEN`), or download `tokimeki-config.json` and use the
+top-level `--config` flag:
 
 ```bash
 chmod 600 tokimeki-config.json
@@ -67,19 +69,18 @@ The file contains secrets; delete it when it is no longer needed. A
 `--config` file that changes `relayUrl` must also contain the host credential;
 never mix a file relay with an environment token.
 
-### Anonymous path (short-lived)
+### Anonymous path (short-lived, 0.1.11+)
 
-The TokiAPI anonymous flow returns a 4-character namespace, a 24 h Host JWT,
-and an invite URL:
+Run an interactive host command in a TTY:
 
 ```bash
-export TOKIMEKI_RELAY_URL='wss://relay.tokiapi.app'
-export TOKIMEKI_TOKEN='<anonymous-host-jwt>'
-export TOKIMEKI_NAMESPACE='<4-character-namespace>'
-tokimeki doctor
+tokimeki host claude
 ```
 
-Expiry requires a new anonymous request; the namespace/session may change.
+With no host credential, the CLI offers a default-yes anonymous TokiAPI session,
+calls `anon-host`, and prints a 4-character namespace, a 24 h Host JWT, and an
+invite URL once. Expiry requires a new anonymous request; the namespace/session
+may change. Daemon mode forbids anonymous hosting.
 
 ### Self-hosted path
 
@@ -92,6 +93,10 @@ relay URL and token locally.
 
 ```bash
 tokimeki claude
+# newer equivalent:
+tokimeki host claude
+# optional startup QR + stderr share URL line (server/SSH):
+tokimeki --show-qr host claude
 ```
 
 - The host runs the existing `claude` binary in a live PTY. Arguments after
@@ -108,12 +113,14 @@ export TOKIMEKI_WINDOW_SIZE='140x45'
 tokimeki claude
 ```
 
-- In tokimeki 0.1.7, fixed-grid hosts do not offer the live resize editor;
-  live fixed-grid resize is planned for a later release. Non-fixed
-  `latest`/`min`/`pinned` hosts can resize through the F12 menu.
+- Tokimeki >= 0.1.9 offers live fixed-grid resize in the F12 size editor when
+  the relay advertises `display.resize`; 0.1.8 and earlier require choosing the
+  size before viewers attach. Non-fixed `latest`/`min`/`pinned` hosts can
+  resize through the F12 menu.
 - Press F12 for the connection menu: status, show/hide session token, copy
-  viewer config (OSC 52), anonymous invite URL, log view. F12 bytes never
-  reach Claude Code.
+  viewer config (OSC 52), anonymous invite URL, size editor, and (0.1.10+)
+  the paged debug log `d` when `TOKIMEKI_LOG_LEVEL=debug` and
+  `TOKIMEKI_LOG_VIEW_ROWS>0`. F12 bytes never reach Claude Code.
 
 If the host is not attached to a terminal, run it in daemon mode:
 
@@ -201,14 +208,14 @@ tokimeki attach --listen
 | `session_full` | Concurrent client/listener limit; close unused viewers or raise relay limits. |
 | `jwks_unavailable` (503) | Relay cannot fetch JWKS; retry later. |
 | Fixed window looks cropped | The local viewer is smaller than `120x40`; enlarge it or start the host with a smaller `TOKIMEKI_WINDOW_SIZE`. |
-| Cannot resize the fixed window | Expected in 0.1.7; choose the size before viewers attach. |
+| Cannot resize the fixed window | 0.1.9+ needs relay `display.resize`; 0.1.8 and earlier must choose the size before viewers attach. |
 | TURN attempt takes ~12 s | Expected when TURN is unreachable; relay takes over. |
 
 ## Security and limits
 
-- The Host JWT defaults to 30 days and has no relay-side revocation list in
-  tokimeki 0.1.7. A leaked token is valid until expiry; rotate by issuing a
-  new token or changing the signing key, then restart hosts.
+- The Host JWT defaults to 30 days and has no relay-side revocation list. A
+  leaked token is valid until expiry; rotate by issuing a new token or
+  changing the signing key, then restart hosts.
 - The relay can see terminal bytes. P2P/TURN change the transport, not the
   trust model; this is not end-to-end encryption.
 - Viewers can type into the same Claude Code session. Use a passcode and
