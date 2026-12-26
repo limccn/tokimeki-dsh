@@ -1,6 +1,6 @@
 {
   "name": "@limccn/tokimeki-dsh",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness (dsh) plugin with read-only, plan-only tokimeki tools",
   "type": "module",
   "main": "./dist/index.js",

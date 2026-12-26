@@ -2,11 +2,15 @@
 
 ## [Unreleased]
 
-- Align plans/docs with tokimeki 0.1.12: interactive TTY hosts share by
-  default (web URL + attach page + terminal QR, Enter gate); `--qr`/
-  `--show-qr` and `TOKIMEKI_QR` were removed. Daemon/non-TTY hosts print no
-  share artifacts and create no TokiAPI invite. Static/self-hosted credentials
-  print the relay onboarding-site URL.
+## [0.1.2] - 2026-12-26
+
+- Align plans/docs with tokimeki 0.1.12–0.1.16: 14-app ACP catalog + 4
+  aliases (`kimi`, `qoder`, `codebuddy`, `zcode`, `omp`, `cursor-agent`,
+  `qodercn`, `qoderclicn`, `cbc`), F12 `q` TokiAPI QR share page, interactive
+  TTY default share (web URL + attach page + terminal QR, Enter gate; `--qr`/
+  `--show-qr` and `TOKIMEKI_QR` removed). Daemon/non-TTY hosts print no share
+  artifacts and create no TokiAPI invite. Static/self-hosted credentials print
+  the relay onboarding-site URL.
 - Document `~/.tokimeki/credentials` + `relay.json`, `tokimeki relay
   list|current|use|refresh|remove|import|purge`, version 1 config envelopes,
   and the expanded destructive scope of `config purge --yes`.
