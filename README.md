@@ -55,10 +55,11 @@ Then ask the agent:
 Requirements: dsh with the cordis `tools` service and Node >= 24.9 (verified
 with dsh 0.2.2-rc.5 / `@deepseek-ai/dsh-tools` 0.2.2-rc.5). The tokimeki CLI
 needs Node >= 22.12 and npm >= 11; onboarding paths below need tokimeki
->= 0.1.5. The anonymous-first CLI, `tokimeki login`, `tokimeki host`,
-`--passcode`, and `--qr`/`--show-qr` require the 0.1.11+ CLI; check
-`tokimeki --version` / `tokimeki --help` before using them. The plugin ships as a native dsh
-bundle (`package.json.dsh.bundle.patch` + `cordis.patch.yml`).
+>= 0.1.5. The anonymous-first CLI, `tokimeki login`, `tokimeki host`, and
+`--passcode` require the 0.1.11+ CLI. Default TTY share output, `tokimeki
+relay`, and the credentials/relay.json split require 0.1.12+. Check
+`tokimeki --version` / `tokimeki --help` before using them. The plugin ships as
+a native dsh bundle (`package.json.dsh.bundle.patch` + `cordis.patch.yml`).
 
 Uninstall: remove the plugin from the dsh profile and
 `npm uninstall @limccn/tokimeki-dsh`. There are no hooks, caches, or state
@@ -97,8 +98,9 @@ Full tool reference, host paths, attach sources, and troubleshooting:
 
 - No token/sessionToken/passcode arguments or outputs; environment values are
   used only for redaction and are never printed. Plans may mention the CLI
-  `--passcode <value>` flag (an explicit argv exception) and the opt-in
-  `--qr`/`--show-qr` share QR, but never a real value or QR payload.
+  `--passcode <value>` flag (an explicit argv exception) and the default TTY
+  share URL/QR, but never a real value or QR payload. On 0.1.12+ the QR flag
+  was removed; 0.1.11 used it opt-in, and 0.1.10 and older had no share switch.
 - No file writes; no `.env`, shell profile, registry, or environment changes.
 - No arbitrary shell, PID access, or plugin-owned HTTP/WS requests; only the
   fixed `tokimeki doctor` spawn is allow-listed.

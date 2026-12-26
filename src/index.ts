@@ -168,7 +168,7 @@ export function apply(ctx: Context): void {
     defineTool({
       name: "tokimeki_share_plan",
       description:
-        "Return host-side sharing steps (F12 menu, session token handling, viewer config copy, opt-in --qr/--show-qr plus the stderr share URL line). Never returns session tokens, invite URLs, or viewer config contents.",
+        "Return host-side sharing steps (F12 menu, session token handling, viewer config copy, default TTY share URL/QR, self-hosted onboarding, and daemon/tmux caveats). Never returns session tokens, invite URLs, or viewer config contents.",
       parameters: {},
       output: {
         schema: PLAN_OUTPUT_SCHEMA,

@@ -32,9 +32,10 @@ home PC (behind NAT)                 internet                 phone
 On the home host:
 
 - Node.js >= 22.12 and npm >= 11.
-- `tokimeki` CLI >= 0.1.11 for the anonymous-first host/`login`/`host`/
-  `--passcode`/`--qr` surface below (older 0.1.x releases can still host with
-  env credentials or the TokiAPI page):
+- `tokimeki` CLI >= 0.1.12 for the default TTY share output, anonymous-first
+  host, `login`/`relay`, and `--passcode` surface below (0.1.11 uses opt-in
+  `--qr`/`--show-qr`; older 0.1.x releases can still host with env credentials
+  or the TokiAPI page):
   `npm install -g @limccn/tokimeki`.
 - The ACP program itself, for example the `claude` CLI, installed and
   authenticated on that host. Verify with `claude --version`.
@@ -94,7 +95,9 @@ tokimeki claude
 tokimeki --passcode '<value>' host claude
 ```
 
-Optional startup QR for a server/SSH host:
+On tokimeki >= 0.1.12 an interactive TTY host shares by default: stderr shows
+the share web URL, attach page URL, and terminal QR, then waits for Enter. On
+0.1.11 the equivalent was opt-in:
 
 ```bash
 tokimeki --show-qr host claude

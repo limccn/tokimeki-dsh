@@ -38,6 +38,7 @@ export function buildHostPlan(input: HostPlanInput): Plan {
         "On the relay, configure TOKIMEKI_NAMESPACE_TOKENS (or the single-owner fallback).",
         "Locally export TOKIMEKI_RELAY_URL, TOKIMEKI_TOKEN (recommended), and TOKIMEKI_NAMESPACE.",
         "Or persist the host token with tokimeki login (host token only; TOKIMEKI_MASTER_TOKEN stays in env).",
+        "On tokimeki >= 0.1.12, login writes ~/.tokimeki/credentials and relay.json; manage them with tokimeki relay list|use|remove.",
         "Run the host command after the user confirms; tokimeki host <cmd> is the newer equivalent.",
       ],
       commands: [
@@ -52,7 +53,7 @@ export function buildHostPlan(input: HostPlanInput): Plan {
         "TOKIMEKI_MASTER_TOKEN is a deprecated compatibility alias; prefer TOKIMEKI_TOKEN.",
         "Do not put real token values in a command line; let the user supply them through their environment.",
         "On tokimeki >= 0.1.8 the relay applies a best-effort per-IP /ws limit and token/passcode lockouts; six consecutive 429 upgrade rejections are fatal.",
-        "Saved credentials may carry expiresAt (0.1.11+); expired values are ignored. tokimeki config purge --yes removes them.",
+        "Legacy config.json lifecycle expiresAt is enforced by the CLI (expired tokens are not loaded). 0.1.12 relay.json metadata is display-only; the relay remains the authority. tokimeki config purge --yes empties credentials/relay.json but leaves the files.",
       ],
     };
   }
@@ -62,17 +63,17 @@ export function buildHostPlan(input: HostPlanInput): Plan {
       productionStatus: "user-confirmed 2026-11-23 for TokiAPI production functional testing",
       steps: [
         "Run an interactive host command in a TTY: tokimeki claude or tokimeki host claude.",
-        "When no host credential is configured, the CLI offers an anonymous TokiAPI session (default Yes), calls anon-host, and prints the invite URL once.",
-        "Keep the invite URL in memory/terminal; never paste it into chat.",
+        "When no host credential is configured, the CLI offers an anonymous TokiAPI session (default Yes) and calls anon-host.",
+        "On tokimeki >= 0.1.12, the share web URL, attach page URL, and terminal QR are printed to stderr and wait for Enter before the viewport; there is no QR flag.",
+        "Keep the share URL in memory/terminal; never paste it into chat.",
         "The Host JWT/invite default to 24h; anonymous hosting is 10/60s/IP and can return 429/503; there is no list/revocation API.",
         `The ${TOKIAPI_URL} page remains an alternative for users who prefer it.`,
         "Optional: export TOKIMEKI_PASSCODE (preferred) or use tokimeki --passcode <value> host ... (argv-visible).",
-        "Optional: tokimeki --show-qr host ... prints a QR and a stderr share URL line before the viewport.",
         "Run the host command after the user confirms.",
       ],
       commands: [
         `tokimeki host ${command}`,
-        "  # or: TOKIMEKI_PASSCODE='<passcode>' tokimeki --show-qr host claude",
+        "  # or: TOKIMEKI_PASSCODE='<passcode>' tokimeki host claude",
       ],
       warnings: [
         "Anonymous hosting is rate-limited (about 10 requests/60s/IP) and can return 429 or 503; back off, never loop.",
@@ -87,9 +88,7 @@ export function buildHostPlan(input: HostPlanInput): Plan {
   const configCommand =
     configPath === undefined
       ? hostInvocation(command)
-      : command === "claude" || command === "pi"
-        ? `tokimeki --config "${configPath}" ${command}`
-        : `tokimeki --config "${configPath}" run -- ${command}`;
+      : `tokimeki --config "${configPath}" ${command}`;
   return {
     path: hostPath,
     productionStatus: "TokiAPI account Host JWT (default 30 days)",
@@ -109,7 +108,7 @@ export function buildHostPlan(input: HostPlanInput): Plan {
       "A --config file that changes relayUrl must also contain the host credential; never mix a file relay with an env token.",
       "Host JWTs have no relay-side revocation list; rotate by issuing a new token or changing the signing key.",
       "On tokimeki >= 0.1.8 the relay applies a best-effort per-IP /ws limit and token/passcode lockouts; six consecutive 429 upgrade rejections are fatal.",
-      "Saved credentials may carry expiresAt (0.1.11+); expired values are ignored. tokimeki config purge --yes removes them.",
+      "Legacy config.json lifecycle expiresAt is enforced by the CLI (expired tokens are not loaded). 0.1.12 relay.json metadata is display-only; the relay remains the authority. tokimeki config purge --yes empties credentials/relay.json but leaves the files.",
       configPath === undefined
         ? "The plugin does not read or parse the config file; pass the path only."
         : "The plugin did not read the config file; the path is only interpolated into this plan.",
@@ -137,7 +136,7 @@ export function buildAttachPlan(input: AttachPlanInput): Plan {
         "If the invite requires a passcode, supply TOKIMEKI_PASSCODE or --passcode <value> before attach; the flag is argv-visible.",
         "Run the attach command only after the user provides the URL and confirms.",
       ],
-      commands: ["export TOKIMEKI_ATTACH_URL='<user-provided-share-url>'", command],
+      commands: ["# Set TOKIMEKI_ATTACH_URL in your own environment, then:", command],
       warnings: [
         "The share URL is a capability secret; do not paste it into chat or command history.",
         "The provider relay URL must be wss:// and bound to the TokiAPI origin; reject other schemes/hosts.",
@@ -191,8 +190,12 @@ export function buildSharePlan(): Plan {
       "Choose 'Show/hide session token' only if the user explicitly wants it on screen.",
       "Choose 'Copy viewer config (OSC 52)' to copy the version 1 viewer config.",
       "Alternatively read the startup banner's viewer config line.",
-      "On newer CLIs, start the host with --qr/--show-qr (or TOKIMEKI_QR=1) to print a QR before the viewport; it waits for Enter and is stderr-only.",
-      "With an invite URL, the same flag prints a plain `[tokimeki] share URL: <url>` stderr line, including non-TTY PTY harnesses.",
+      "On tokimeki >= 0.1.12, an interactive TTY host shares by default: the CLI prints the share web URL, attach page URL, and terminal QR to stderr, then waits for Enter before the viewport. Do not pass --qr/--show-qr (removed).",
+      "Anonymous onboarding gets the share artifact from anon-host. Stored credentials with relay.json shareProvider=tokiapi use POST /api/tokimeki/host/invite; explicit env/--config/envelope credentials and static/self-hosted credentials do not call it and print the relay onboarding-site URL instead.",
+      "Daemon/non-TTY hosts print no share URL or QR and create no TokiAPI invite; provide TOKIMEKI_SESSION_TOKEN explicitly if a headless viewer must attach.",
+      "A terminal QR is only a way to hand the share URL to another device; tokimeki attach is the real viewer path. tmux attach only shows the local host pane.",
+      "On tokimeki >= 0.1.13, when a TokiAPI share artifact exists, the F12 main menu displays the real share web URL and pressing q opens an in-banner share page with a non-wrapping QR plus web/attach URLs.",
+      "On tokimeki >= 0.1.14, remote child shell spawning is opt-in via --allow-spawn or TOKIMEKI_ALLOW_SPAWN=1 (default off; requires Host JWT + bound TokiAPI origin).",
       "On tokimeki >= 0.1.9, fixed-grid hosts can resize live through the F12 size editor when the relay advertises display.resize.",
       "On 0.1.10+, d opens a paged debug log when TOKIMEKI_LOG_LEVEL=debug and TOKIMEKI_LOG_VIEW_ROWS>0; 0.1.11+ adds m=60x48 and l=120x18 presets.",
       "Send the config through a channel the user considers secure.",
@@ -200,9 +203,10 @@ export function buildSharePlan(): Plan {
     commands: [],
     warnings: [
       "The viewer config contains the session token; never print it in chat or logs.",
-      "The share QR and `share URL:` line are capability secrets; share only with the intended viewer.",
-      "QR pixels require an interactive TTY; daemon/non-TTY prints no QR pixels.",
+      "The share QR, share web URL, and attach page URL are capability secrets; share only with the intended viewer.",
+      "Share output requires an interactive TTY; daemon/non-TTY prints none and creates no TokiAPI invite.",
       "The passcode is never embedded in the QR/viewer config; share it separately.",
+      "Tokimeki 0.1.11 used opt-in --qr/--show-qr (or TOKIMEKI_QR=1) with a `[tokimeki] share URL:` stderr line; 0.1.10 and older have no share switch. Do not mix the contracts.",
       "OSC 52/clipboard managers may retain the value; do not claim the clipboard was cleared.",
       "An anonymous-host invite URL is shown once in memory and is never saved; share it only with the intended viewer.",
       "A fixed-grid resize evicts clients that did not advertise display.resize with relay close 4000 (slow_consumer, reason display_size); upgrade/restart them.",

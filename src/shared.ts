@@ -12,7 +12,7 @@ export const DEPLOY_BUTTON_URL =
 export const TOKIAPI_URL = "https://tokiapi.app/tokimeki";
 export const TOKIMEKI_CONFIG_PATH_DOC = "tokimeki --config <tokimeki-config.json>";
 
-/** The nine ACP commands shared with the CLI and TokiAPI. */
+/** The 14 ACP commands shared with the CLI and TokiAPI (tokimeki >= 0.1.13). */
 export const ACP_COMMANDS = [
   "claude",
   "pi",
@@ -23,7 +23,20 @@ export const ACP_COMMANDS = [
   "opencode",
   "goose",
   "amp",
+  "kimi",
+  "qoder",
+  "codebuddy",
+  "zcode",
+  "omp",
 ] as const;
+
+/** Accepted ACP aliases (normalized to canonical ACP command names). */
+export const ACP_COMMAND_ALIASES: Readonly<Record<string, AcpCommand>> = {
+  "cursor-agent": "cursor",
+  qodercn: "qoder",
+  qoderclicn: "qoder",
+  cbc: "codebuddy",
+};
 
 export type AcpCommand = (typeof ACP_COMMANDS)[number];
 
@@ -55,7 +68,8 @@ export function validateAttachSource(value: string): AttachSource {
 }
 
 export function validateCommand(value: string | undefined): AcpCommand {
-  const command = value ?? "claude";
+  const raw = value ?? "claude";
+  const command = ACP_COMMAND_ALIASES[raw] ?? raw;
   if ((ACP_COMMANDS as readonly string[]).includes(command)) return command as AcpCommand;
   throw new Error(`invalid command: expected one of ${ACP_COMMANDS.join(", ")}`);
 }
@@ -76,9 +90,7 @@ export function validateConfigPath(value: string | undefined): string | undefine
 }
 
 export function hostInvocation(command: AcpCommand): string {
-  return command === "claude" || command === "pi"
-    ? `tokimeki ${command}`
-    : `tokimeki run -- ${command}`;
+  return `tokimeki ${command}`;
 }
 
 function jsonStringValues(

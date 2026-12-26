@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Align plans/docs with tokimeki 0.1.12: interactive TTY hosts share by
+  default (web URL + attach page + terminal QR, Enter gate); `--qr`/
+  `--show-qr` and `TOKIMEKI_QR` were removed. Daemon/non-TTY hosts print no
+  share artifacts and create no TokiAPI invite. Static/self-hosted credentials
+  print the relay onboarding-site URL.
+- Document `~/.tokimeki/credentials` + `relay.json`, `tokimeki relay
+  list|current|use|refresh|remove|import|purge`, version 1 config envelopes,
+  and the expanded destructive scope of `config purge --yes`.
+- Share plans now explain that `tokimeki attach` is the real viewer path,
+  generated daemon session tokens are not printed, and `tmux attach` is only a
+  local-pane view (no Windows tmux claim).
+- No tool-count, execution, network, or secret-handling changes.
 - Align host/attach/share plans and docs with tokimeki 0.1.8–0.1.10 and
   post-0.1.10 develop: best-effort per-IP `/ws` limits, token/passcode
   lockouts, fatal six-consecutive-429 policy, slow-P2P drain/send pacing,

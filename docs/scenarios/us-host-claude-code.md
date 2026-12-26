@@ -95,8 +95,8 @@ relay URL and token locally.
 tokimeki claude
 # newer equivalent:
 tokimeki host claude
-# optional startup QR + stderr share URL line (server/SSH):
-tokimeki --show-qr host claude
+# 0.1.12+: interactive TTY hosts print the share URL/QR by default.
+# There is no --qr/--show-qr flag; 0.1.11 used them opt-in, and 0.1.10 and older have no share switch.
 ```
 
 - The host runs the existing `claude` binary in a live PTY. Arguments after
@@ -118,7 +118,7 @@ tokimeki claude
   size before viewers attach. Non-fixed `latest`/`min`/`pinned` hosts can
   resize through the F12 menu.
 - Press F12 for the connection menu: status, show/hide session token, copy
-  viewer config (OSC 52), anonymous invite URL, size editor, and (0.1.10+)
+  viewer config (OSC 52), share web URL, size editor, and (0.1.10+)
   the paged debug log `d` when `TOKIMEKI_LOG_LEVEL=debug` and
   `TOKIMEKI_LOG_VIEW_ROWS>0`. F12 bytes never reach Claude Code.
 
@@ -167,8 +167,9 @@ WantedBy=multi-user.target
 Desktop CLI:
 
 ```bash
-tokimeki attach "https://tokiapi.app/#t-<code>"
-# or: TOKIMEKI_ATTACH_URL='https://...#t-<code>' tokimeki attach
+# Put the share URL in TOKIMEKI_ATTACH_URL (secret source) or stdin;
+# do not put a real URL literally in argv or shell history.
+tokimeki attach
 ```
 
 Environment attach:

@@ -26,7 +26,8 @@ describe("tokimeki-dsh plans", () => {
     expect(plan.productionStatus).toContain("2026-11-23");
     expect(plan.steps.join("\n")).toContain("tokimeki host");
     expect(plan.commands.join("\n")).toContain("tokimeki host claude");
-    expect(plan.steps.join("\n")).toContain("--show-qr");
+    expect(plan.steps.join("\n")).toContain("there is no QR flag");
+    expect(plan.steps.join("\n")).not.toContain("--show-qr");
     expect(plan.warnings.join("\n")).toContain("Daemon mode forbids");
   });
 
@@ -37,7 +38,7 @@ describe("tokimeki-dsh plans", () => {
       configPath: "C:/Users/me/tokimeki-config.json",
     });
     expect(plan.commands.join("\n")).toContain(
-      'tokimeki --config "C:/Users/me/tokimeki-config.json" run -- gemini',
+      'tokimeki --config "C:/Users/me/tokimeki-config.json" gemini',
     );
     expect(plan.warnings.join("\n")).toContain("did not read");
     expect(plan.steps.join("\n")).toContain("tokimeki login");
@@ -81,12 +82,16 @@ describe("tokimeki-dsh plans", () => {
     expect(plan.warnings.join("\n")).toContain("clipboard");
     expect(plan.steps.join("\n")).toContain("display.resize");
     expect(plan.warnings.join("\n")).toContain("display_size");
-    expect(plan.steps.join("\n")).toContain("--qr");
-    expect(plan.steps.join("\n")).toContain("share URL:");
+    expect(plan.steps.join("\n")).toContain("shares by default");
+    expect(plan.steps.join("\n")).toContain("--qr/--show-qr (removed)");
+    expect(plan.steps.join("\n")).toContain("tokimeki attach is the real viewer path");
+    expect(plan.steps.join("\n")).toContain("tmux attach");
     expect(plan.warnings.join("\n")).toContain("capability secret");
+    expect(plan.steps.join("\n")).toContain("in-banner share page");
+    expect(plan.warnings.join("\n")).toContain("daemon/non-TTY");
   });
 
-  it("exports exactly the nine ACP commands", () => {
+  it("exports all 14 ACP commands and accepts 0.1.13 aliases", () => {
     expect([...ACP_COMMANDS]).toEqual([
       "claude",
       "pi",
@@ -97,7 +102,24 @@ describe("tokimeki-dsh plans", () => {
       "opencode",
       "goose",
       "amp",
+      "kimi",
+      "qoder",
+      "codebuddy",
+      "zcode",
+      "omp",
     ]);
+    expect(buildHostPlan({ path: "self-hosted", command: "kimi" }).commands).toContain(
+      "tokimeki host kimi",
+    );
+    expect(buildHostPlan({ path: "self-hosted", command: "cbc" }).commands).toContain(
+      "tokimeki host codebuddy",
+    );
+    expect(buildHostPlan({ path: "self-hosted", command: "qodercn" }).commands).toContain(
+      "tokimeki host qoder",
+    );
+    expect(buildHostPlan({ path: "self-hosted", command: "cursor-agent" }).commands).toContain(
+      "tokimeki host cursor",
+    );
   });
 
   it("sanitizes ANSI/control characters from external output", () => {
